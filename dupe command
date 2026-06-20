@@ -1,0 +1,44 @@
+options:
+    max-amount: 1265
+
+    prefix: &8[&6GiveHeld&8] &r
+
+    no-permission: &cYou are not allowed to use this command.
+    no-item: &cYou must be holding an item.
+    invalid-amount: &cAmount must be greater than 0.
+    too-many: &cYou cannot request more than {@max-amount} items.
+    success: &aYou received %amount% additional item(s).
+
+command /giveheld <number>:
+    trigger:
+
+        # Restrict command to GalaxyClicker
+        if player's name is not "GalaxyClicker":
+            send "{@prefix}{@no-permission}" to player
+            stop
+
+        # Validate amount
+        if arg-1 <= 0:
+            send "{@prefix}{@invalid-amount}" to player
+            stop
+
+        # Enforce maximum amount
+        if arg-1 > {@max-amount}:
+            send "{@prefix}{@too-many}" to player
+            stop
+
+        # Ensure player is holding something
+        if player's tool is air:
+            send "{@prefix}{@no-item}" to player
+            stop
+
+        # Store held item
+        set {_item} to player's tool
+
+        # Give the requested amount
+        give arg-1 of {_item} to player
+
+        # Success message
+        set {_msg} to "{@success}"
+        replace all "%amount%" with "%arg-1%" in {_msg}
+        send "{@prefix}%{_msg}%" to player
